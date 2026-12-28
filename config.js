@@ -1,2 +1,2 @@
-// Paste the Google Apps Script web app address between the quotes
-window.NEWME_ENDPOINT = "";
+// Where sign ups are sent (Google Apps Script web app)
+window.NEWME_ENDPOINT = "https://script.google.com/macros/s/AKfycbzrE0IDsfoLDFDRs8ySwJxPCMwiTDeFhpnkak8UkMZCNwdL-hzXyRslflZxOx2yvP54YQ/exec";
