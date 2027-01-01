@@ -155,31 +155,30 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return
 function save(){try{localStorage.setItem(KEY,JSON.stringify(T))}catch(e){}}
 let A={}, step=0, T=load();
 const GOALS={loss:'Weight loss',tone:'Body toning',muscle:'Muscle growth',endurance:'Endurance',cardio:'Cardio health',general:'General fitness'};
-const FOLLOW={
-loss:[['pace','How fast do you want to go?',['Steady and sustainable','A bit faster']],['struggle','What usually gets in the way?',['Snacking','Large rice portions','No time to exercise','Losing motivation']]],
-tone:[['focus','Which area matters most?',['Full body','Core','Legs and glutes','Arms and shoulders']],['cardioLike','Do you enjoy cardio?',['Yes','Not really']]],
-muscle:[['focus','Which area matters most?',['Full body','Upper body','Legs and glutes']],['lifted','Have you lifted weights before?',['Never','Some','Regularly']]],
-endurance:[['target','What are you training for?',['First 5K','10K or longer','Daily stamina']],['now','How long can you jog without stopping?',['Under 5 minutes','5 to 20 minutes','Over 20 minutes']]],
-cardio:[['now','How do stairs feel?',['Out of breath quickly','Manageable','Easy']],['pref','Preferred cardio?',['Walking','Cycling','Elliptical']]],
-general:[['why','What would success feel like?',['More energy','Better sleep','Less stiffness','A regular habit']]]};
 const opt=(arr,v)=>arr.map(o=>{const [k,l]=Array.isArray(o)?o:[o,o];return `<option value="${k}" ${v==k?'selected':''}>${l}</option>`}).join('');
 const sel=(n,l,o)=>`<label>${l}<select name="${n}">${opt(o,A[n])}</select></label>`;
 const num=(n,l,min,max)=>`<label>${l}<input name="${n}" type="number" min="${min}" max="${max}" value="${A[n]??''}" required></label>`;
+const DEF={mins:'45 min',level:'Beginner'};
+const HEALTH=[['preg','Pregnant or breastfeeding'],['diab','Diabetes'],['heart','Heart condition'],['kidney','Kidney disease'],['ed','Eating disorder (past or current)'],['bp','High blood pressure'],['joint','Knee or back pain'],['none','None of these']];
 const chk=(n,list)=>`<div class="checks">${list.map(([k,l])=>`<label><input type="checkbox" name="${n}" value="${k}" ${(A[n]||[]).includes(k)?'checked':''}>${l}</label>`).join('')}</div>`;
 function start(){step=0;if(!Object.keys(A).length)A=T?{...T.a}:{};window.form()}
 function form(){
+ const goal=A.goal||'loss';
  const pages=[
- ()=>`<h2>About you</h2><div class="grid"><label>First name<input name="name" required value="${esc(A.name||'')}"></label>${num('age','Age',18,70)}${sel('sex','Sex (used for the calorie formula)',[['f','Female'],['m','Male']])}${num('h','Height (cm)',130,220)}${num('w','Weight (kg)',35,200)}</div>`,
- ()=>`<h2>Your goal</h2><input type="hidden" name="goal" value="${A.goal||'loss'}"><div class="tiles">${Object.entries(GOALS).map(([k,l])=>`<button type="button" class="${k==(A.goal||'loss')?'on':''}" aria-pressed="${k==(A.goal||'loss')}" onclick="grab();A.goal='${k}';window.form()"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}</button>`).join('')}</div><div class="grid">${FOLLOW[A.goal||'loss'].map(f=>sel(f[0],f[1],f[2])).join('')}</div>`,
- ()=>`<h2>Your lifestyle</h2><div class="grid">${sel('act','Your normal day',[['1.2','Mostly sitting'],['1.375','Some walking'],['1.55','On my feet a lot'],['1.725','Physical job']])}${sel('days','Workout days per week',['3','2','4','5'])}${sel('mins','Time per session',['30 min','45 min','60 min'])}${sel('level','Experience',['Beginner','Intermediate'])}${sel('sleep','Sleep per night',['7 to 8 hours','Under 6 hours','6 to 7 hours','Over 8 hours'])}${sel('diet','Food style',[['all','Eat everything'],['veg','Vegetarian'],['vegan','Vegan']])}${sel('space','Space at home',['Small corner','Spare room','Almost none'])}<label>Equipment budget<select name="budget" required><option value="">Choose your budget</option>${opt([['15000','Up to LKR 15,000'],['50000','LKR 15,000 to 50,000'],['100000','LKR 50,000 to 100,000'],['150000','LKR 100,000 to 150,000'],['200000','LKR 150,000 to 200,000'],['250000','LKR 200,000 to 250,000'],['350000','LKR 250,000 to 350,000'],['500000','LKR 350,000 to 500,000'],['600000','Above LKR 500,000']],A.budget)}</select></label></div>
- <h3>Foods you avoid</h3>${chk('avoid',[['dairy','Dairy'],['egg','Egg'],['fish','Fish'],['nuts','Nuts'],['gluten','Gluten'],['soy','Soy']])}`,
- ()=>`<h2>Health check</h2><p>Tick anything that applies. Leave blank if none.</p><h3>Conditions</h3>${chk('health',[['preg','Pregnant or breastfeeding'],['heart','Heart condition or chest pain'],['diab','Diabetes'],['bp','High blood pressure'],['kidney','Kidney disease'],['ed','Past or current eating disorder'],['joint','Knee, back or joint pain']])}`];
- app.innerHTML=`<form class="card" onsubmit="return false" onkeydown="if(event.key=='Enter'&&event.target.tagName=='INPUT'){event.preventDefault();next(this)}"><div class="steps">${pages.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><div class="eyebrow" style="color:var(--dm);margin-bottom:6px">Quest setup · step ${step+1} of 4</div>${pages[step]()}<div class="row">${step?'<button type="button" class="ghost" onclick="grab();step--;window.form()">Back</button>':''}<button type="button" onclick="next(this.form)">${step==3?'Show my plan':'Next'}</button></div></form>`;
+ ()=>`<h2>About you and your goal</h2><div class="grid"><label>First name<input name="name" required value="${esc(A.name||'')}"></label>${num('age','Age',18,70)}${sel('sex','Sex (used for the calorie formula)',[['f','Female'],['m','Male']])}${num('h','Height (cm)',130,220)}${num('w','Weight (kg)',35,200)}</div><h3>Your goal</h3><input type="hidden" name="goal" value="${goal}"><div class="tiles">${Object.entries(GOALS).map(([k,l])=>`<button type="button" class="${k==goal?'on':''}" aria-pressed="${k==goal}" onclick="grab();A.goal='${k}';window.form()"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}</button>`).join('')}</div>`,
+ ()=>`<h2>Your routine</h2><div class="grid">${sel('act','How active is your normal day?',[['1.2','Mostly sitting'],['1.375','Some walking'],['1.55','On my feet a lot'],['1.725','Physical job']])}${sel('days','How many days a week can you work out?',['3','2','4','5'])}${sel('diet','What do you eat?',[['all','Everything'],['veg','Vegetarian'],['vegan','Vegan']])}<label>Your equipment budget<select name="budget" required><option value="">Choose your budget</option>${opt([['15000','Up to LKR 15,000'],['50000','LKR 15,000 to 50,000'],['100000','LKR 50,000 to 100,000'],['150000','LKR 100,000 to 150,000'],['200000','LKR 150,000 to 200,000'],['250000','LKR 200,000 to 250,000'],['350000','LKR 250,000 to 350,000'],['500000','LKR 350,000 to 500,000'],['600000','Above LKR 500,000']],A.budget)}</select></label></div>
+ <h3>Any foods you avoid? (optional)</h3>${chk('avoid',[['dairy','Dairy'],['egg','Egg'],['fish','Fish'],['nuts','Nuts'],['gluten','Gluten'],['soy','Soy']])}
+ <h3>Anything we should know about your health?</h3><p>Tick what applies, or None of these.</p>${chk('health',HEALTH)}`];
+ app.innerHTML=`<form class="card" onsubmit="return false" onchange="healthPick(event.target)" onkeydown="if(event.key=='Enter'&&event.target.tagName=='INPUT'){event.preventDefault();next(this)}"><div class="steps">${pages.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><div class="eyebrow" style="color:var(--dm);margin-bottom:6px">Quest setup · step ${step+1} of 2</div>${pages[step]()}<div class="row">${step?'<button type="button" class="ghost" onclick="grab();step--;window.form()">Back</button>':''}<button type="button" onclick="next(this.form)">${step==1?'Show my plan':'Next'}</button></div></form>`;
  app.scrollIntoView({behavior:'smooth'});
 }
 function grab(){const f=app.querySelector('form');if(!f)return;const d=new FormData(f);f.querySelectorAll('[name]').forEach(e=>{if(e.type=='checkbox')A[e.name]=d.getAll(e.name);else A[e.name]=e.value});}
-function next(f){if(!f.reportValidity())return;grab();if(step<3){step++;form()}else results()}
-function demo(){A={name:'Nadeesha',age:'32',sex:'f',h:'160',w:'68',goal:'loss',pace:'Steady and sustainable',struggle:'Large rice portions',act:'1.2',days:'3',mins:'45 min',level:'Beginner',sleep:'6 to 7 hours',diet:'all',space:'Small corner',budget:'200000',avoid:[],health:[]};results()}
+// "None of these" and the conditions cannot both be ticked
+function healthPick(e){if(e.name!='health')return;const all=[...e.form.querySelectorAll('[name=health]')];all[0].setCustomValidity('');if(e.checked)all.forEach(x=>{if(x!=e&&(e.value=='none'||x.value=='none'))x.checked=false})}
+function next(f){
+ const h=f.querySelector('[name=health]');if(h)h.setCustomValidity(f.querySelector('[name=health]:checked')?'':'Tick what applies, or None of these.');
+ if(!f.reportValidity())return;grab();if(step<1){step++;form()}else{['pace','struggle','focus','cardioLike','lifted','target','now','pref','why','sleep','space'].forEach(k=>delete A[k]);Object.assign(A,DEF);results()}}
+function demo(){A={name:'Nadeesha',age:'32',sex:'f',h:'160',w:'68',goal:'loss',act:'1.2',days:'3',diet:'all',budget:'200000',avoid:[],health:['none'],...DEF};results()}
 
 function calc(a){
  const w=+a.w,h=+a.h,age=+a.age,bmi=w/(h/100)**2;
@@ -254,7 +253,7 @@ function gearHTML(a){
  const notes=[];
  if(mill&&total>bud&&bud<600000)notes.push(`The lowest priced treadmill suited to your weight is ${rs(P[mill][1]-bud)} above your budget.`);
  if(mill&&joint)notes.push('You ticked joint pain, so walk rather than run and check with your doctor first.');
- if(mill&&a.space!='Spare room')notes.push('Measure your space before ordering.');
+ if(mill)notes.push('Measure your space before ordering.');
  return`<div class="grid">${g.map(card).join('')}</div>
  <h3>Budget breakdown</h3><table>${g.map(k=>`<tr><td>${P[k][0]}</td><td>${rs(P[k][1])}</td></tr>`).join('')}<tr><th>Kit total</th><th>${rs(total)}</th></tr>${bud<600000&&total<=bud?`<tr><td>Left from your ${rs(bud)} budget</td><td>${rs(bud-total)}</td></tr>`:''}</table>
  ${notes.length?`<p class="note">${notes.join(' ')}</p>`:''}
@@ -276,19 +275,18 @@ function results(){
  <div class="jump">${[['r-work','Workout plan'],['r-diet','Diet plan'],['r-gear','Quantum picks']].map(([i,l])=>`<button type="button" class="ghost" onclick="$('#${i}').scrollIntoView({behavior:'smooth'})">${l}</button>`).join('')}</div>
  <p style="margin-top:10px">BMI ${c.bmi.toFixed(1)}. BMI is only a rough screen and does not measure muscle.</p>
  ${c.low?'<p class="note">Your weight is already on the lower side, so we have not set a calorie deficit. Focus on strength and food quality.</p>':''}
- ${(a.health||[]).includes('bp')?'<p class="note">You ticked high blood pressure. Get your doctor\'s OK before starting, and go easy on salty sambols and curries.</p>':''}
- ${a.sleep=='Under 6 hours'?'<p class="note">Under 6 hours of sleep makes every goal harder. Try adding 30 minutes this month.</p>':''}</div>
+ ${(a.health||[]).includes('bp')?'<p class="note">You ticked high blood pressure. Get your doctor\'s OK before starting, and go easy on salty sambols and curries.</p>':''}</div>
  <div class="card" id="r-work"><h2>1. Your workout plan</h2>${workHTML(a)}</div>
  <div class="card" id="r-diet"><h2>2. Your diet plan</h2><div id="meals"></div></div>
  <div class="card" id="r-gear"><h2>3. Picked for you from Quantum Fitness</h2>${gearHTML(a)}</div>
- <form class="card" onsubmit="return false"><h2>Where should your journal go?</h2><p style="margin-bottom:10px">Add your details to create your New Me journal.</p><div class="grid"><label>Mobile number<input id="ph" type="tel" inputmode="tel" pattern="(\\+94|0)[ ]?7[0-9][ ]?[0-9]{3}[ ]?[0-9]{4}" title="A Sri Lankan mobile number, for example 077 123 4567" placeholder="077 123 4567" required></label><label>Email (optional)<input id="em" type="email" placeholder="you@email.com"></label><label>Nearest showroom<select id="sr" required><option value="">Choose one</option>${opt(['Colombo 4','Battaramulla','Ja-Ela','Kandy','Galle'])}</select></label><label>Start date<input id="sd" type="date" value="2027-01-01" required></label></div>
- <p style="margin-top:10px;font-size:13px">We save your name, mobile, email, showroom, goal, budget and suggested treadmill so Quantum Fitness can follow up. Your body measurements and health answers stay on your device.</p><label class="tick"><input type="checkbox" required>Quantum Fitness may contact me about my plan and offers.</label><div class="row"><button type="button" onclick="lock(this.form)">Create my journal</button><button type="button" class="ghost" onclick="start()">Change my answers</button></div>
+ <form class="card" onsubmit="return false"><h2>Where should your journal go?</h2><p style="margin-bottom:10px">Add your details to create your New Me journal.</p><div class="grid"><label>Mobile number<input id="ph" type="tel" inputmode="tel" pattern="(\\+94|0)[ ]?7[0-9][ ]?[0-9]{3}[ ]?[0-9]{4}" title="A Sri Lankan mobile number, for example 077 123 4567" placeholder="077 123 4567" required></label><label>Nearest showroom<select id="sr" required><option value="">Choose one</option>${opt(['Colombo 4','Battaramulla','Ja-Ela','Kandy','Galle'])}</select></label></div>
+ <p style="margin-top:10px;font-size:13px">We save your name, mobile, showroom, goal, budget and suggested treadmill so Quantum Fitness can follow up. Your body measurements and health answers stay on your device.</p><label class="tick"><input type="checkbox" required>Quantum Fitness may contact me about my plan and offers.</label><div class="row"><button type="button" onclick="lock(this.form)">Create my journal</button><button type="button" class="ghost" onclick="start()">Change my answers</button></div>
  <p style="margin-top:12px">Want someone to check in with you? <a href="https://wa.me/94769719146?text=${encodeURIComponent('Hi Quantum, I would like a check in on my New Me 2027 plan.')}" target="_blank" rel="noopener">Message us on WhatsApp</a>. This is optional.</p></form>`;
  mealDay(0);countUp();boom();toast('Plan unlocked! Create your journal to start earning XP.');app.scrollIntoView({behavior:'smooth'});
 }
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function lock(f){if(!f.reportValidity()||(T&&!sure('lock','Tap again to replace your saved diary.')))return;
- T={lead:{ph:$('#ph').value.replace(/ /g,''),em:$('#em').value,sr:$('#sr').value},id:'NM27-'+Math.random().toString(36).slice(2,7).toUpperCase(),a:{...A},start:$('#sd').value,days:{},weigh:[{week:0,w:+A.w,waist:''}]};save();addLead();tracker('today');boom();toast('Your diary is ready. Week 1 starts here.')}
+ T={lead:{ph:$('#ph').value.replace(/ /g,''),em:'',sr:$('#sr').value},id:'NM27-'+Math.random().toString(36).slice(2,7).toUpperCase(),a:{...A},start:today()>'2027-01-01'?today():'2027-01-01',days:{},weigh:[{week:0,w:+A.w,waist:''}]};save();addLead();tracker('today');boom();toast('Your diary is ready. Week 1 starts here.')}
 let td=0;
 function weekNo(){return Math.min(12,Math.max(1,Math.floor((new Date(today())-new Date(T.start))/6048e5)+1))}
 let lastTab;
