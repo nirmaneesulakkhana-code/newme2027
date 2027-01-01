@@ -280,7 +280,7 @@ function results(){
  <div class="card" id="r-diet"><h2>2. Your diet plan</h2><div id="meals"></div></div>
  <div class="card" id="r-gear"><h2>3. Picked for you from Quantum Fitness</h2>${gearHTML(a)}</div>
  <form class="card" onsubmit="return false"><h2>Where should your journal go?</h2><p style="margin-bottom:10px">Add your details to create your New Me journal.</p><div class="grid"><label>Mobile number<input id="ph" type="tel" inputmode="tel" pattern="(\\+94|0)[ ]?7[0-9][ ]?[0-9]{3}[ ]?[0-9]{4}" title="A Sri Lankan mobile number, for example 077 123 4567" placeholder="077 123 4567" required></label><label>Nearest showroom<select id="sr" required><option value="">Choose one</option>${opt(['Colombo 4','Battaramulla','Ja-Ela','Kandy','Galle'])}</select></label></div>
- <p style="margin-top:10px;font-size:13px">We save your name, mobile, showroom, goal, budget and suggested treadmill so Quantum Fitness can follow up. Your body measurements and health answers stay on your device.</p><label class="tick"><input type="checkbox" required>Quantum Fitness may contact me about my plan and offers.</label><div class="row"><button type="button" onclick="lock(this.form)">Create my journal</button><button type="button" class="ghost" onclick="start()">Change my answers</button></div>
+ <p style="margin-top:10px;font-size:13px">By tapping Create my journal, you agree that Quantum Fitness may save your contact details and all your journal answers, including your health answer, and contact you about your plan and offers.</p><div class="row"><button type="button" onclick="lock(this.form)">Create my journal</button><button type="button" class="ghost" onclick="start()">Change my answers</button></div>
  <p style="margin-top:12px">Want someone to check in with you? <a href="https://wa.me/94769719146?text=${encodeURIComponent('Hi Quantum, I would like a check in on my New Me 2027 plan.')}" target="_blank" rel="noopener">Message us on WhatsApp</a>. This is optional.</p></form>`;
  mealDay(0);countUp();boom();toast('Plan unlocked! Create your journal to start earning XP.');app.scrollIntoView({behavior:'smooth'});
 }
@@ -352,7 +352,8 @@ function reset(){if(!sure('reset','Tap again to delete your diary.'))return;try{
 const LKEY='newme2027_leads';
 function leads(){try{return JSON.parse(localStorage.getItem(LKEY))||[]}catch(e){return[]}}
 function addLead(){const a=T.a,m=gear(a).find(k=>MILLS.includes(k));
- const l={Date:today(),ID:T.id,Name:a.name,Mobile:T.lead.ph,Email:T.lead.em,Showroom:T.lead.sr,Goal:GOALS[a.goal],Budget:+a.budget>500000?'Above LKR 500,000':'Up to LKR '+(+a.budget).toLocaleString('en-US'),Treadmill:m?P[m][0]:'None yet',Consent:'Yes'};
+ const l={Date:today(),ID:T.id,Name:a.name,Mobile:T.lead.ph,Email:T.lead.em,Showroom:T.lead.sr,Goal:GOALS[a.goal],Budget:+a.budget>500000?'Above LKR 500,000':'Up to LKR '+(+a.budget).toLocaleString('en-US'),Treadmill:m?P[m][0]:'None yet',Consent:'Yes',
+ Age:a.age,Sex:a.sex=='m'?'Male':'Female',Height:a.h,Weight:a.w,Activity:{'1.2':'Mostly sitting','1.375':'Some walking','1.55':'On my feet a lot','1.725':'Physical job'}[a.act],Days:a.days,Diet:{all:'Everything',veg:'Vegetarian',vegan:'Vegan'}[a.diet],Avoids:(a.avoid||[]).join(', ')||'Nothing',Health:HEALTH.filter(([k])=>(a.health||[]).includes(k)).map(x=>x[1]).join(', ')};
  l.Source=(new URLSearchParams(location.search).get('src')||'direct').slice(0,40);queue([...queued(),l]);send()}
 const QKEY='newme2027_queue';let memQ=[];
 function queued(){try{return JSON.parse(localStorage.getItem(QKEY))||memQ}catch(e){return memQ}}
@@ -361,7 +362,7 @@ let busy=false;
 async function send(){const url=window.NEWME_ENDPOINT;if(!url||busy)return;busy=true;
  try{for(const l of queued()){const r=await fetch(url,{method:'POST',body:JSON.stringify(l)});if(!(await r.json()).ok)break;queue(queued().filter(x=>x.ID!==l.ID))}}catch(e){}busy=false}
 addEventListener('online',send);setTimeout(send,1000);
-const COLS=['Date','ID','Name','Mobile','Email','Showroom','Goal','Budget','Treadmill','Consent'];
+const COLS=['Date','ID','Name','Mobile','Email','Showroom','Goal','Budget','Treadmill','Consent','Source','Age','Sex','Height','Weight','Activity','Days','Diet','Avoids','Health'];
 const cell=v=>{v=String(v??'').replace(/[\t\r\n]+/g,' ');return /^[=+\-@]/.test(v)?"'"+v:v};
 const tsv=()=>[COLS,...leads().map(l=>COLS.map(c=>cell(l[c])))].map(r=>r.join('\t')).join('\n');
 function showLeads(){const L=leads();document.body.classList.remove('shut');
